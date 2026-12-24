@@ -1,0 +1,5 @@
+small PICTURE afcbf6ea23871879d9333b8839e6a09d950e5314cf67b37bc97c614e2cb58f99 https://huggingface.co/sliderforthewin/aves-smart-search/resolve/main/pe-core-s16-384-v1/image.ort
+small WORDS c8f399148a872c81a6a9ba5c659b3ce0ef08b68d282a07a5a3d768f72f8f51aa https://huggingface.co/sliderforthewin/aves-smart-search/resolve/main/pe-core-s16-384-v1/text.ort
+standard PICTURE 5f2b401c1a4fc095702a5d45348e17ad46c4f87064085365b43c6e8eaa5c0070 https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/vision_model_quantized.onnx
+standard WORDS 3a0603d3a00c05a80a6ded4743c16aaac7b1e62cdcc7e362e7ce418659b96400 https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/text_model_quantized.onnx
+standard PIECES 61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2 https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/tokenizer.model
