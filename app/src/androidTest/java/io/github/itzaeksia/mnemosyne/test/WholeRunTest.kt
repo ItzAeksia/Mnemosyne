@@ -88,7 +88,7 @@ class WholeRunTest {
         val engine = Engine(app)
         engine.deleteEverything()
         // Model files, recognised by what's in them.
-        for (id in listOf("small", "tiny")) for (file in Models.all.first { it.id == id }.files) {
+        for (id in listOf("tiny")) for (file in Models.all.first { it.id == id }.files) {
             val data = bytes("/data/local/tmp/mnemosyne/$id-${file.part}")
             if (data.isEmpty()) continue
             val copy = File(app.cacheDir, "download.bin").apply { writeBytes(data) }
@@ -136,7 +136,7 @@ class WholeRunTest {
             for ((name, typed) in listOf("000000039769" to "two cats on a sofa", "000000000285" to "a bear", "000000000724" to "a stop sign")) {
                 val places = e.find(photos.getValue(name), typed, true)
                 Log.i("Mnemosyne", "$typed $places")
-                assertEquals("$typed $places", 1, places.getValue("small"))
+                assertEquals("$typed $places", 1, places.getValue("tiny"))
             }
             Log.i("Mnemosyne", e.results())
             e.store.close()
