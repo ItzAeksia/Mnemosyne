@@ -1,0 +1,116 @@
+# Tests and builds the app. It only ever runs when started by hand from the Actions tab,
+# so pushing code never uses build minutes.
+name: Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::The $name secret is missing. Add it under Settings > Secrets and variables > Actions."; exit 1; fi
+          done
+          # Phones can add spaces or line breaks when pasting; base64 doesn't use them.
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/mnemosyne.p12"
+          keytool -list -keystore "$RUNNER_TEMP/mnemosyne.p12" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+
+      - name: Fetch the meaning models and test photos
+        run: |
+          mkdir -p "$RUNNER_TEMP/models"
+          cd "$RUNNER_TEMP/models"
+          while read -r id part sha link; do
+            curl -sSfL --retry 3 -o "$id-$part" "$link"
+            echo "$sha  $id-$part" | sha256sum -c -
+          done < "$GITHUB_WORKSPACE/core/src/main/resources/models.txt"
+          for photo in 000000039769 000000000285 000000000724 000000000776 000000000802 000000000139; do
+            curl -sSfL --retry 3 -o "$photo.jpg" "http://images.cocodataset.org/val2017/$photo.jpg"
+          done
+          ls -l
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Run the tests
+        env:
+          MODELS: ${{ runner.temp }}/models
+        run: |
+          mkdir -p report
+          set -o pipefail
+          ./gradlew --no-daemon :core:test 2>&1 | tee report/tests.log
+
+      - name: Build the app
+        env:
+          MNEMOSYNE_KEYSTORE: ${{ runner.temp }}/mnemosyne.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee report/build.log
+          mv app/build/outputs/apk/release/app-release.apk Mnemosyne-test.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs Mnemosyne-test.apk | tee report/signature.log
+          grep -qi 'aca37607b9580c05e12566ef36ddc7826e980ed48ecab1005cd5f60c96560ec1' report/signature.log || { echo "::error::Signed with the wrong key"; exit 1; }
+          "$tools/aapt2" dump permissions Mnemosyne-test.apk | tee report/permissions.log
+          if grep -q 'permission.INTERNET' report/permissions.log; then echo "::error::It asks for the internet"; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mnemosyne-test
+          path: Mnemosyne-test.apk
+
+      - name: Let the emulator run at full speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Try the whole thing on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MODELS: ${{ runner.temp }}/models
+        with:
+          api-level: 34
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 6G
+          disable-animations: true
+          script: bash -c 'set -o pipefail; adb shell mkdir -p /data/local/tmp/mnemosyne; for f in $MODELS/*.jpg $MODELS/small-* $MODELS/tiny-*; do adb push $f /data/local/tmp/mnemosyne/ > /dev/null; done; adb shell chmod -R a+rX /data/local/tmp/mnemosyne; adb logcat -c; ./gradlew --no-daemon connectedDebugAndroidTest 2>&1 | tee report/emulator.log; result=$?; adb logcat -d -b crash > report/crashes.log; adb logcat -d -s Mnemosyne > report/numbers.log; exit $result'
+
+      # A branch of its own, replaced each time, so results and screenshots can be read with plain git.
+      - name: Save the results to the build-report branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p report/results
+          find app/build/outputs/connected_android_test_additional_output -name '*.png' -exec cp {} report/ \; 2>/dev/null || true
+          find app/build core/build -name 'TEST-*.xml' -exec cp {} report/results/ \; 2>/dev/null || true
+          cd report
+          git init -q -b build-report
+          git add .
+          git -c user.name=ItzAeksia -c user.email=ItzAeksia@users.noreply.github.com commit -qm "Results for ${GITHUB_SHA}" || exit 0
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" build-report
