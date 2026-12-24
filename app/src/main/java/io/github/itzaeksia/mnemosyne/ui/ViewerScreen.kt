@@ -74,7 +74,7 @@ fun ViewerScreen(pics: List<Pic>, at: Int, onBack: () -> Unit, onShare: (Uri) ->
         }
         val pic = pics.getOrNull(pager.currentPage) ?: return@Box
         AnimatedVisibility(bars, Modifier.align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
-            Row(Modifier.fillMaxWidth().background(shades.bg.copy(alpha = 0.86f)).statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().background(shades.bg).statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Glyph.BACK, "Back", onClick = onBack)
                 Text("%,d of %,d".format(pager.currentPage + 1, pics.size), Modifier.weight(1f).padding(horizontal = 6.dp), color = shades.muted, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 RoundButton(Glyph.OPEN, "Open in your gallery") { onOpenElsewhere(pictures.uri(pic.id)) }
@@ -82,7 +82,7 @@ fun ViewerScreen(pics: List<Pic>, at: Int, onBack: () -> Unit, onShare: (Uri) ->
             }
         }
         AnimatedVisibility(bars, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-            Column(Modifier.fillMaxWidth().background(shades.bg.copy(alpha = 0.86f)).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp)) {
+            Column(Modifier.fillMaxWidth().background(shades.bg).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp)) {
                 Text(dayOf(pic.taken).format(FULL_DAY), color = shades.text, style = MaterialTheme.typography.titleMedium)
                 Text(listOfNotNull(pic.app, pic.album).distinct().joinToString(" · "), color = shades.muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -96,7 +96,7 @@ private fun Page(pic: Pic, onTap: () -> Unit, onZoom: (Boolean) -> Unit) {
     val pictures = LocalPictures.current
     BoxWithConstraints(Modifier.fillMaxSize().semantics { contentDescription = describe(pic) }, contentAlignment = Alignment.Center) {
         val width = with(LocalDensity.current) { maxWidth.roundToPx() }
-        var image by remember(pic.id) { mutableStateOf<Bitmap?>(pictures.ready(pic.id)) }
+        var image by remember(pic.id) { mutableStateOf(if (pic.screenshot) null else pictures.ready(pic.id, false)) }
         var pieces by remember(pic.id) { mutableStateOf<Pieces?>(null) }
         var failed by remember(pic.id) { mutableStateOf(false) }
         LaunchedEffect(pic.id) {

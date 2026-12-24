@@ -12,7 +12,8 @@ class NearWords(words: Collection<String>) {
     private fun chunks(word: String) = "^$word$".windowed(2).toSet()
 
     fun near(typed: String): List<String> {
-        if (typed.length < 4) return emptyList()
+        // A code or a price with one digit changed is a different code or price.
+        if (typed.length < 4 || typed.any { it.isDigit() }) return emptyList()
         val shared = HashMap<Int, Int>()
         chunks(typed).forEach { chunk -> pairs[chunk]?.forEach { shared.merge(it, 1, Int::plus) } }
         return shared.filter { it.value >= typed.length - 3 }.map { all[it.key] }.filter { it != typed && oneSlip(typed, it) }

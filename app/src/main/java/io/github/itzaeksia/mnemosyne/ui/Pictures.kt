@@ -8,14 +8,15 @@ import io.github.itzaeksia.mnemosyne.core.Slices
 import io.github.itzaeksia.mnemosyne.gallery.Gallery
 import io.github.itzaeksia.mnemosyne.gallery.piece
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.withContext
 
 /** Where the screens get their pictures. The tests bring their own. */
 interface Pictures {
     fun uri(id: Long): Uri = Uri.EMPTY
-    /** A small one that's already in memory. */
-    fun ready(id: Long): Bitmap?
-    suspend fun small(id: Long): Bitmap?
+    /** A small one that's already in memory. For a screenshot it's only the top, where there's most to recognise. */
+    fun ready(id: Long, screenshot: Boolean): Bitmap?
+    suspend fun small(id: Long, screenshot: Boolean): Bitmap?
     /** The whole picture, or null if it can't be opened. */
     suspend fun whole(id: Long): Bitmap?
     /** A long screenshot cut into pieces from top to bottom, no wider than [width], or null if it isn't long. */
@@ -27,18 +28,21 @@ class Pieces(val count: Int, val shape: (Int) -> Float, val open: suspend (Int) 
 
 val LocalPictures = staticCompositionLocalOf<Pictures> { error("No pictures") }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class GalleryPictures(private val gallery: Gallery) : Pictures {
-    private val kept = object : LruCache<Long, Bitmap>((Runtime.getRuntime().maxMemory() / 6 / 1024).toInt()) {
-        override fun sizeOf(key: Long, value: Bitmap) = value.allocationByteCount / 1024
+    private val kept = object : LruCache<Pair<Long, Boolean>, Bitmap>((Runtime.getRuntime().maxMemory() / 6 / 1024).toInt()) {
+        override fun sizeOf(key: Pair<Long, Boolean>, value: Bitmap) = value.allocationByteCount / 1024
     }
     private val small = Dispatchers.IO.limitedParallelism(4)
     private val large = Dispatchers.IO.limitedParallelism(2)
 
     override fun uri(id: Long) = gallery.uri(id)
 
-    override fun ready(id: Long): Bitmap? = kept.get(id)
+    override fun ready(id: Long, screenshot: Boolean): Bitmap? = kept.get(id to screenshot)
 
-    override suspend fun small(id: Long): Bitmap? = ready(id) ?: withContext(small) { gallery.thumbnail(id, 320)?.also { kept.put(id, it) } }
+    override suspend fun small(id: Long, screenshot: Boolean): Bitmap? = ready(id, screenshot) ?: withContext(small) {
+        ((if (screenshot) gallery.top(id, 360) else null) ?: gallery.thumbnail(id, 512))?.also { kept.put(id to screenshot, it) }
+    }
 
     override suspend fun whole(id: Long): Bitmap? = withContext(large) {
         try {

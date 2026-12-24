@@ -7,9 +7,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -112,12 +115,12 @@ fun Pill(text: String, on: Boolean, modifier: Modifier = Modifier, glyph: Glyph?
 @Composable
 fun <T> Switcher(options: List<Pair<T, String>>, chosen: T, modifier: Modifier = Modifier, onChoose: (T) -> Unit) {
     val shades = LocalShades.current
-    Row(modifier.clip(CircleShape).background(shades.raised).padding(4.dp)) {
+    Row(modifier.height(IntrinsicSize.Min).clip(RoundedCornerShape(28.dp)).background(shades.raised).padding(4.dp)) {
         for ((option, label) in options) {
             val on = option == chosen
             val back by animateColorAsState(if (on) shades.main else shades.raised, label = "switcher")
             Box(
-                Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape).background(back)
+                Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).clip(RoundedCornerShape(24.dp)).background(back)
                     .selectable(selected = on, role = Role.RadioButton) { onChoose(option) }
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,

@@ -61,7 +61,7 @@ class ScreensTest {
 
     private object Drawn : Pictures {
         private val made = HashMap<Long, Bitmap>()
-        override fun ready(id: Long): Bitmap = made.getOrPut(id) {
+        override fun ready(id: Long, screenshot: Boolean): Bitmap = made.getOrPut(id) {
             Bitmap.createBitmap(300, 480, Bitmap.Config.ARGB_8888).also { bitmap ->
                 val canvas = Canvas(bitmap)
                 val hue = (id * 47 % 360).toFloat()
@@ -75,9 +75,9 @@ class ScreensTest {
                 }
             }
         }
-        override suspend fun small(id: Long) = ready(id)
-        override suspend fun whole(id: Long): Bitmap? = if (id == 99L) null else ready(id)
-        override suspend fun pieces(id: Long, width: Int) = if (id == 50L) Pieces(6, { 0.625f }) { ready(it + 60L) } else null
+        override suspend fun small(id: Long, screenshot: Boolean) = ready(id, screenshot)
+        override suspend fun whole(id: Long): Bitmap? = if (id == 99L) null else ready(id, false)
+        override suspend fun pieces(id: Long, width: Int) = if (id == 50L) Pieces(6, { 0.625f }) { ready(it + 60L, true) } else null
     }
 
     private fun show(settings: Settings = Settings(followPhone = false), content: @Composable () -> Unit) {

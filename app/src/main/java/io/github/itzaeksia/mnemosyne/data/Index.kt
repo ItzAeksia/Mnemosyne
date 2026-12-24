@@ -137,12 +137,18 @@ class Index(private val db: SQLiteDatabase) {
 
     fun knownWords(): List<String> = rows("SELECT term FROM known") { it.getString(0) }
 
-    /** Pictures with every word typed, best first. If there are none, those with any of them. */
+    /**
+     * Pictures with every word typed, best first, then those where a word is one slip away. If there are none,
+     * those with any of the words.
+     */
     fun search(typed: String, near: NearWords, settings: Settings): List<Pic> {
         val (where, args) = chosen(settings)
         fun run(query: String) = if (query.isEmpty()) emptyList() else
             rows("SELECT $PIC FROM said JOIN pics ON pics.id = said.rowid WHERE said MATCH ? AND $where ORDER BY said.rank, taken DESC LIMIT 500", listOf<Any>(query) + args, ::pic)
-        return run(NearWords.query(typed, near)).ifEmpty { if (NearWords.split(typed).size > 1) run(NearWords.query(typed, near, all = false)) else emptyList() }
+        val exact = run(NearWords.query(typed, NearWords(emptyList())))
+        val seen = exact.mapTo(HashSet()) { it.id }
+        val all = exact + run(NearWords.query(typed, near)).filter { it.id !in seen }
+        return all.take(500).ifEmpty { if (NearWords.split(typed).size > 1) run(NearWords.query(typed, near, all = false)) else emptyList() }
     }
 
     fun words(id: Long): String = rows("SELECT t FROM said WHERE rowid = ?", listOf(id)) { it.getString(0) }.firstOrNull().orEmpty()

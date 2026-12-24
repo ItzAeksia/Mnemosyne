@@ -217,8 +217,8 @@ private fun Grid(pics: List<Pic>, state: LazyGridState, space: PaddingValues, ki
 private fun Tile(pic: Pic, onClick: () -> Unit) {
     val shades = LocalShades.current
     val pictures = LocalPictures.current
-    var bitmap by remember(pic.id) { mutableStateOf(pictures.ready(pic.id)) }
-    LaunchedEffect(pic.id) { if (bitmap == null) bitmap = pictures.small(pic.id) }
+    var bitmap by remember(pic.id) { mutableStateOf(pictures.ready(pic.id, pic.screenshot)) }
+    LaunchedEffect(pic.id) { if (bitmap == null) bitmap = pictures.small(pic.id, pic.screenshot) }
     Box(
         Modifier.aspectRatio(0.82f).clip(RoundedCornerShape(12.dp)).background(shades.raised)
             .clickable(role = Role.Button, onClickLabel = "Open", onClick = onClick).semantics { contentDescription = describe(pic) },

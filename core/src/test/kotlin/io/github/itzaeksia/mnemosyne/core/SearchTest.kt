@@ -22,6 +22,9 @@ class SearchTest {
     }
 
     @Test
+    fun numbersMustBeExact() = assertEquals(emptyList<String>(), NearWords(listOf("7032", "7003", "A1B3C")).near("7033"))
+
+    @Test
     fun wordsAreSplitLikeTheIndex() {
         assertEquals(listOf("naive", "cafe", "5", "65"), NearWords.split("Naïve CAFÉ, £5.65!"))
         assertEquals("", NearWords.query("!!! \"", near))

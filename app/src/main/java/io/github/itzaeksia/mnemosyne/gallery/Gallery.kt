@@ -85,6 +85,20 @@ class Gallery(private val context: Context) {
         null
     }
 
+    /** The top of a screenshot, sharp at about [width] across. Android's own thumbnail shrinks a tall one to a smudge. */
+    fun top(id: Long, width: Int): Bitmap? = try {
+        val decoder = pieces(id)
+        try {
+            var sample = 1
+            while (decoder.width / (sample * 2) >= width) sample *= 2
+            decoder.piece(0, minOf(decoder.height, (decoder.width * 1.25f).toInt()), sample)
+        } finally {
+            decoder.recycle()
+        }
+    } catch (e: Exception) {
+        null
+    }
+
     private fun stream(id: Long) = context.contentResolver.openInputStream(uri(id)) ?: throw IOException("Can't open the picture")
 
     /** The width and height as stored, before any turning. */

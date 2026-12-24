@@ -158,8 +158,8 @@ fun AlbumsScreen(albums: List<Album>, hidden: Set<String>, onHidden: (Set<String
                     Modifier.fillMaxWidth().clip(CardShape).background(shades.surface).toggleable(on, role = Role.Switch) { onHidden(if (it) hidden - album.id else hidden + album.id) }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    var cover by remember(album.cover) { mutableStateOf(pictures.ready(album.cover)) }
-                    LaunchedEffect(album.cover) { if (cover == null) cover = pictures.small(album.cover) }
+                    var cover by remember(album.cover) { mutableStateOf(pictures.ready(album.cover, false)) }
+                    LaunchedEffect(album.cover) { if (cover == null) cover = pictures.small(album.cover, false) }
                     Box(Modifier.size(56.dp).clip(TileShape).background(shades.raised), contentAlignment = Alignment.Center) {
                         cover.let { if (it == null) GlyphIcon(Glyph.ALBUM, shades.muted) else Image(remember(it) { it.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                     }
