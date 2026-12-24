@@ -23,7 +23,7 @@ jobs:
           python3 .github/measure.py "$RUNNER_TEMP/measure"
       - uses: actions/setup-java@v5
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
       - name: Measure
