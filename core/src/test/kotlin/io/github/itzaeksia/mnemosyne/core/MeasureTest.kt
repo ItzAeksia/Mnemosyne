@@ -37,7 +37,7 @@ class MeasureTest {
                     scores.forEachIndexed { i, s -> all += Hit(s, (s - mean) / spread, name in files[i].second, logo) }
                 }
                 val things = all.filter { !it.logo }
-                println("MEASURE ${kind.id} '$template': first ${first.count { it }}/${first.size}, average precision %.3f, logos first ${logos.count { it == 1 }} top10 ${logos.count { it <= 10 }} of ${logos.size}".format(ap / first.size))
+                println("MEASURE ${kind.id} '${template.replace("%s", "X")}': first ${first.count { it }}/${first.size}, average precision %.3f, logos first ${logos.count { it == 1 }} top10 ${logos.count { it <= 10 }} of ${logos.size}".format(ap / first.size))
                 if (template == "%s" || template == "a photo of a %s") for ((label, value) in listOf<Pair<String, (Hit) -> Float>>("score" to { it.score }, "spread" to { it.over })) {
                     val right = things.filter { it.right }.map(value).sorted(); val wrong = things.filter { !it.right }.map(value).sorted()
                     val logoRight = all.filter { it.logo && it.right }.map(value).sorted()
