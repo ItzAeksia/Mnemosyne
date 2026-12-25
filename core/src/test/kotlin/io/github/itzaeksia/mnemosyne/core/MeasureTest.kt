@@ -41,7 +41,7 @@ class MeasureTest {
                 if (template == "%s" || template == "a photo of a %s") for ((label, value) in listOf<Pair<String, (Hit) -> Float>>("score" to { it.score }, "spread" to { it.over })) {
                     val right = things.filter { it.right }.map(value).sorted(); val wrong = things.filter { !it.right }.map(value).sorted()
                     val logoRight = all.filter { it.logo && it.right }.map(value).sorted()
-                    println("MEASURE   $label right 10/25/50%: %.3f %.3f %.3f, wrong 50/90/99/99.9%%: %.3f %.3f %.3f %.3f, logos right 10/50%%: %.3f %.3f".format(right[right.size / 10], right[right.size / 4], right[right.size / 2], wrong[wrong.size / 2], wrong[wrong.size * 9 / 10], wrong[wrong.size * 99 / 100], wrong[wrong.size * 999 / 1000], logoRight.getOrElse(logoRight.size / 10) { 0f }, logoRight.getOrElse(logoRight.size / 2) { 0f }))
+                    println("MEASURE   $label right 10/25/50%%: %.3f %.3f %.3f, wrong 50/90/99/99.9%%: %.3f %.3f %.3f %.3f, logos right 10/50%%: %.3f %.3f".format(right[right.size / 10], right[right.size / 4], right[right.size / 2], wrong[wrong.size / 2], wrong[wrong.size * 9 / 10], wrong[wrong.size * 99 / 100], wrong[wrong.size * 999 / 1000], logoRight.getOrElse(logoRight.size / 10) { 0f }, logoRight.getOrElse(logoRight.size / 2) { 0f }))
                     for (cut in listOf(0.5, 0.6, 0.7, 0.8, 0.9)) {
                         val at = right[((1 - cut) * right.size).toInt()]
                         println("MEASURE     keeping ${(cut * 100).toInt()}%% of right needs $label %.3f, lets in %.2f%% of wrong".format(at, 100.0 * wrong.count { it >= at } / wrong.size).replace("%%", "%"))
