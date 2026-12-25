@@ -2,7 +2,7 @@
 
 Finds any screenshot or photo by what's in it, who's in it or what's written in it, entirely on your phone. For Android 8 and newer. No ads, no accounts, no internet access.
 
-Mnemosyne is named after the Greek goddess of memory. Her icon is an M made of picture frames.
+Mnemosyne is named after the Greek goddess of memory. The icon is a looking glass over a picture, whose two mountain peaks make an M.
 
 > **This is an early test version, and there's no release of the app yet.** Searching by what a picture shows and by the words on it both work. Searching by person comes later.
 

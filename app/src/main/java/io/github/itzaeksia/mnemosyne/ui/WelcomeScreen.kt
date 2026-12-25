@@ -65,7 +65,7 @@ fun WelcomeScreen(
             ) {
                 when (shown) {
                     0 -> {
-                        FrameM(Modifier.size(170.dp))
+                        LookingGlass(Modifier.size(170.dp))
                         Title("Find any picture")
                         About("Search your screenshots and photos by what they show, or by the words on them.")
                         Promise(Glyph.LOCK, "It has no permission to use the internet. Your pictures and their words never leave this phone.")

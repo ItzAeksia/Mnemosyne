@@ -140,7 +140,7 @@ private fun Middle(content: @Composable () -> Unit) = Column(
 
 @Composable
 fun LockedScreen(onUnlock: () -> Unit) = Middle {
-    FrameM(Modifier.size(150.dp))
+    LookingGlass(Modifier.size(150.dp))
     Text("Mnemosyne is locked", color = LocalShades.current.text, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
     BigButton("Unlock", glyph = Glyph.LOCK, onClick = onUnlock)
 }
