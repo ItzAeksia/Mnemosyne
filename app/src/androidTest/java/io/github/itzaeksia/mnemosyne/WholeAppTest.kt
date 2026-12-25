@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -73,6 +74,7 @@ class WholeAppTest {
             photograph("3-search")
             compose.onAllNodesWithContentDescription("Screenshot of Chrome", substring = true).onFirst().performClick()
             compose.waitUntilAtLeastOneExists(hasText("1 of 1"), 10_000)
+            compose.waitUntilAtLeastOneExists(hasTestTag("picture"), 15_000)
             photograph("4-picture")
             compose.onNodeWithContentDescription("Back").performClick()
             compose.waitUntilAtLeastOneExists(hasText("Found 1"), 10_000)
@@ -80,6 +82,7 @@ class WholeAppTest {
 
             compose.waitUntilAtLeastOneExists(hasContentDescription("Screenshot of WhatsApp", substring = true), 10_000)
             compose.onAllNodesWithContentDescription("Screenshot of WhatsApp", substring = true).onFirst().performClick()
+            compose.waitUntilAtLeastOneExists(hasTestTag("picture"), 15_000)
             photograph("5-long")
             compose.onNodeWithContentDescription("Back").performClick()
             compose.waitUntilAtLeastOneExists(hasContentDescription("Settings"), 10_000)

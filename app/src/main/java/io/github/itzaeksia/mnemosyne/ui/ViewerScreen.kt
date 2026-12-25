@@ -51,10 +51,12 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.itzaeksia.mnemosyne.core.Slices
 import io.github.itzaeksia.mnemosyne.data.Pic
 import io.github.itzaeksia.mnemosyne.theme.LocalShades
 import java.time.format.DateTimeFormatter
@@ -117,7 +119,13 @@ private fun Page(pic: Pic, space: PaddingValues, onTap: () -> Unit, onZoom: (Boo
         when {
             long != null -> LongPicture(long, onTap)
             failed -> Text("This picture can't be opened. It may have been moved or deleted.", Modifier.padding(40.dp), color = shades.muted, style = MaterialTheme.typography.bodyLarge)
-            whole != null -> Zoomable(onTap, onZoom) { Image(remember(whole) { whole.asImageBitmap() }, null, Modifier.fillMaxSize().padding(space), contentScale = ContentScale.Fit) }
+            whole != null -> Zoomable(onTap, onZoom) { Image(remember(whole) { whole.asImageBitmap() }, null, Modifier.fillMaxSize().padding(space).testTag("picture"), contentScale = ContentScale.Fit) }
+            // The preview of a screenshot is only its top, so it's put where the top will be until the rest is ready.
+            pic.screenshot && pic.width > 0 && pic.height > 0 && !Slices.isTall(pic.width, pic.height) -> pictures.ready(pic.id, true)?.let { top ->
+                Box(Modifier.fillMaxSize().padding(space), contentAlignment = Alignment.Center) {
+                    Image(remember(top) { top.asImageBitmap() }, null, Modifier.aspectRatio(pic.width / pic.height.toFloat()), contentScale = ContentScale.FillWidth, alignment = Alignment.TopCenter)
+                }
+            }
         }
     }
 }
@@ -127,7 +135,7 @@ private fun Page(pic: Pic, space: PaddingValues, onTap: () -> Unit, onZoom: (Boo
 private fun LongPicture(pieces: Pieces, onTap: () -> Unit) {
     val safe = WindowInsets.safeDrawing.asPaddingValues()
     LazyColumn(
-        Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onTap() } },
+        Modifier.fillMaxSize().testTag("picture").pointerInput(Unit) { detectTapGestures { onTap() } },
         contentPadding = PaddingValues(top = safe.calculateTopPadding() + 60.dp, bottom = safe.calculateBottomPadding() + 80.dp),
     ) {
         items(pieces.count) { i ->
