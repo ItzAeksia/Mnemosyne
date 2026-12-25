@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import io.github.itzaeksia.mnemosyne.data.Filter
 import io.github.itzaeksia.mnemosyne.data.Pic
 import io.github.itzaeksia.mnemosyne.data.Settings
 import io.github.itzaeksia.mnemosyne.gallery.Access
@@ -87,12 +88,18 @@ fun HomeScreen(
     settings: Settings,
     access: Access,
     pics: List<Pic>,
+    filter: Filter,
+    choices: Choices,
+    hasModel: Boolean,
     typed: String,
     found: List<Pic>?,
     scan: ScanState,
     charging: Boolean,
     today: LocalDate,
     onType: (String) -> Unit,
+    onFilter: (Filter) -> Unit,
+    onModel: () -> Unit,
+    onNoModel: () -> Unit,
     onOpen: (List<Pic>, Int) -> Unit,
     onSettings: () -> Unit,
     onAllow: () -> Unit,
@@ -115,16 +122,26 @@ fun HomeScreen(
             }
             if (access != Access.NONE) SearchBox(typed, onType)
             ScanStrip(settings, scan, charging, onScan, onPause)
+            if (access != Access.NONE && !hasModel && !settings.noModel && typed.isEmpty()) ModelCard(onModel, onNoModel)
         }
+        if (access != Access.NONE && (pics.isNotEmpty() || filter.any)) FilterRow(filter, settings.photos, choices, onFilter)
         val space = PaddingValues(start = 16.dp, end = 16.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp)
         when {
             access == Access.NONE -> EmptyScreen("Mnemosyne can't see your pictures", "Let it see them to search them. They're only ever read on this phone, and it has no internet access.", action = "Allow", glyph = Glyph.PHOTO, onAction = onAllow)
             found != null -> if (found.isEmpty()) {
                 EmptyScreen(
                     "Nothing found for \"${typed.trim().take(40)}\"",
-                    if (scan.count.left > 0) "%,d pictures haven't been read yet, so it may still turn up.".format(scan.count.left) else "Try fewer words, or just the start of one.",
+                    when {
+                        filter.any -> "Only some of your pictures are being searched."
+                        scan.count.left > 0 -> "%,d pictures are still waiting to be read, so it may turn up yet.".format(scan.count.left)
+                        !hasModel -> "Only words are being searched. Add a model to find pictures by what they show."
+                        else -> "Try fewer words, or just the start of one."
+                    },
+                    action = if (filter.any) "Search them all" else if (!hasModel) "Choose a model" else null,
+                    onAction = { if (filter.any) onFilter(Filter()) else onModel() },
                 )
             } else Grid(found, results, space, { "result" }, null, "Found ${if (found.size == 500) "500 or more" else "%,d".format(found.size)}") { onOpen(found, it) }
+            pics.isEmpty() && filter.any -> EmptyScreen("No pictures like that", "None of your pictures match every filter.", action = "Clear the filters", onAction = { onFilter(Filter()) })
             pics.isEmpty() -> EmptyScreen(
                 if (settings.photos) "No pictures yet" else "No screenshots yet",
                 if (access == Access.SOME) "You chose which pictures Mnemosyne can see. Add more to search them." else "Take a screenshot or a photo and it'll appear here.",
@@ -162,6 +179,23 @@ private fun SearchBox(typed: String, onType: (String) -> Unit) {
             },
         )
         if (typed.isNotEmpty()) RoundButton(Glyph.CLOSE, "Clear") { onType("") }
+    }
+}
+
+/** Offered until there's a model or the person says no, because without one only words can be searched. */
+@Composable
+private fun ModelCard(onModel: () -> Unit, onNoModel: () -> Unit) {
+    val shades = LocalShades.current
+    Row(
+        Modifier.fillMaxWidth().clip(CardShape).background(shades.surface).clickable(role = Role.Button, onClick = onModel).padding(start = 18.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        GlyphIcon(Glyph.PHOTO, shades.pop)
+        Column(Modifier.weight(1f)) {
+            Text("Find pictures by what they show", color = shades.text, style = MaterialTheme.typography.titleSmall)
+            Text("Choose a model to download", color = shades.muted, style = MaterialTheme.typography.bodySmall)
+        }
+        RoundButton(Glyph.CLOSE, "No thanks", onClick = onNoModel)
     }
 }
 

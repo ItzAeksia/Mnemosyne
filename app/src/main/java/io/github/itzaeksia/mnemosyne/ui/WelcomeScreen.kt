@@ -34,7 +34,7 @@ import io.github.itzaeksia.mnemosyne.data.Settings
 import io.github.itzaeksia.mnemosyne.gallery.Access
 import io.github.itzaeksia.mnemosyne.theme.LocalShades
 
-const val WELCOME_STEPS = 3
+const val WELCOME_STEPS = 4
 
 /** The first launch: what it does, what to read, and how private to be. */
 @Composable
@@ -47,6 +47,8 @@ fun WelcomeScreen(
     onStep: (Int) -> Unit,
     onChange: ((Settings) -> Settings) -> Unit,
     onAllow: () -> Unit,
+    model: @Composable () -> Unit,
+    hasModel: Boolean,
     onLock: (Boolean) -> Unit,
     onDone: () -> Unit,
 ) {
@@ -65,7 +67,7 @@ fun WelcomeScreen(
                     0 -> {
                         FrameM(Modifier.size(170.dp))
                         Title("Find any picture")
-                        About("Mnemosyne reads the words in your screenshots and photos, so you can search for them.")
+                        About("Search your screenshots and photos by what they show, or by the words on them.")
                         Promise(Glyph.LOCK, "It has no permission to use the internet. Your pictures and their words never leave this phone.")
                     }
                     1 -> {
@@ -80,6 +82,11 @@ fun WelcomeScreen(
                                 else -> "Your phone will ask you to allow this next."
                             },
                         )
+                    }
+                    2 -> {
+                        Title("Find by what it shows")
+                        About("Search for \"passport\" or \"dog on a beach\". This needs a model, which your browser downloads once.")
+                        model()
                     }
                     else -> {
                         Title("Keep it private")
@@ -96,6 +103,7 @@ fun WelcomeScreen(
         val next = when {
             step == 1 && access == Access.NONE -> "Allow"
             step == WELCOME_STEPS - 1 -> "Start"
+            step == 2 && !hasModel -> "Not now"
             else -> "Next"
         }
         BigButton(next, Modifier.fillMaxWidth()) {

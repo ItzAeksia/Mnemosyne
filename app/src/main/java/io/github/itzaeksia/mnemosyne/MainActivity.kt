@@ -71,6 +71,11 @@ class MainActivity : ComponentActivity() {
         model.refresh()
     }
 
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) model.left()
+    }
+
     override fun onPause() {
         super.onPause()
         if (!locked) leftAt = SystemClock.elapsedRealtime()

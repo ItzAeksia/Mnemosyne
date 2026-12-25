@@ -1,21 +1,26 @@
 package io.github.itzaeksia.mnemosyne
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.itzaeksia.mnemosyne.core.NearWords
+import io.github.itzaeksia.mnemosyne.core.Models
 import io.github.itzaeksia.mnemosyne.data.Album
+import io.github.itzaeksia.mnemosyne.data.Filter
 import io.github.itzaeksia.mnemosyne.data.Index
 import io.github.itzaeksia.mnemosyne.data.Pic
 import io.github.itzaeksia.mnemosyne.data.Settings
 import io.github.itzaeksia.mnemosyne.gallery.Access
+import io.github.itzaeksia.mnemosyne.model.Arrival
 import io.github.itzaeksia.mnemosyne.scan.Jobs
 import io.github.itzaeksia.mnemosyne.scan.ScanService
 import io.github.itzaeksia.mnemosyne.scan.isCharging
+import io.github.itzaeksia.mnemosyne.ui.ModelState
+import io.github.itzaeksia.mnemosyne.ui.ModelView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,6 +40,7 @@ sealed interface Screen {
     data object SettingsPage : Screen
     data object Look : Screen
     data object Albums : Screen
+    data object Model : Screen
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -54,16 +60,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var typed by mutableStateOf("")
         private set
+    var filter by mutableStateOf(Filter())
+        private set
+    /** [pics] after the filters. */
+    var shown by mutableStateOf(emptyList<Pic>())
+        private set
+    /** How each model stands, for the page where one is chosen. */
+    var models by mutableStateOf(emptyList<ModelView>())
+        private set
+    /** How much of a model has been copied in, or null when none is being. */
+    var adding by mutableStateOf<Float?>(null)
+        private set
+    /** What came of the last file opened. */
+    var addingSaid by mutableStateOf<String?>(null)
+        private set
     /** What was found, or null when nothing has been typed. */
     var found by mutableStateOf<List<Pic>?>(null)
         private set
 
     private val pages = mutableStateListOf(if (settings.value.welcomed) Screen.Home else Screen.Welcome)
     val screen: Screen get() = pages.last()
-    val canGoBack get() = pages.size > 1 || typed.isNotEmpty()
+    val canGoBack get() = pages.size > 1 || typed.isNotEmpty() || filter.any
 
     private var looking: Job? = null
-    private var near: Pair<Int, NearWords>? = null
+    private var resting: Job? = null
     private var refreshing: Job? = null
 
     init {
@@ -75,13 +95,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 delay(3000)
             }
         }
-        viewModelScope.launch { scan.map { it.running }.distinctUntilChanged().drop(1).collect { if (!it && typed.isNotBlank()) look(wait = 0) } }
+        viewModelScope.launch {
+            scan.map { it.running }.distinctUntilChanged().drop(1).collect {
+                // A model that was getting ready may be ready now.
+                if (!it) { models = withContext(Dispatchers.IO) { views() }; if (typed.isNotBlank()) look(wait = 0) }
+            }
+        }
     }
 
     fun open(screen: Screen) { pages += screen }
 
     fun back() {
-        if (pages.size > 1) pages.removeAt(pages.lastIndex) else type("")
+        if (pages.size > 1) pages.removeAt(pages.lastIndex) else if (typed.isNotEmpty()) type("") else filter(Filter())
     }
 
     fun openData() {
@@ -96,7 +121,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         data = Data.LOADING
         viewModelScope.launch {
             withContext(Dispatchers.IO) { app.holder.wipe() }
-            near = null
+            withContext(Dispatchers.IO) { app.finder.close() }
             openData()
         }
     }
@@ -122,6 +147,79 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val (all, named) = withContext(Dispatchers.IO) { index.pics(now) to index.albums() }
         pics = all
         albums = named
+        shown = withContext(Dispatchers.Default) { filter.keep(all) }
+        models = withContext(Dispatchers.IO) { views() }
+    }
+
+    private fun views(): List<ModelView> {
+        val now = settings.value
+        return Models.all.map { kind ->
+            ModelView(
+                kind, when {
+                    !app.models.canRun(kind) -> ModelState.WRONG_PHONE
+                    !app.models.has(kind) -> ModelState.MISSING
+                    now.model == kind.id && now.searching == kind.id -> ModelState.IN_USE
+                    now.model == kind.id -> ModelState.GETTING_READY
+                    else -> ModelState.STILL_SEARCHING
+                },
+            )
+        }
+    }
+
+    fun filter(new: Filter) {
+        filter = new
+        viewModelScope.launch {
+            shown = withContext(Dispatchers.Default) { new.keep(pics) }
+            if (typed.isNotBlank()) look(wait = 0)
+        }
+    }
+
+    /** Copies in a model the person downloaded, and starts using it. */
+    fun addModel(file: Uri) {
+        if (adding != null) return
+        adding = 0f
+        addingSaid = null
+        viewModelScope.launch {
+            // The old one of the same kind may be open. It mustn't be while its file is replaced.
+            val arrival = withContext(Dispatchers.IO) {
+                app.finder.close()
+                app.models.bringIn(file) { done -> viewModelScope.launch { if (adding != null) adding = done } }
+            }
+            adding = null
+            addingSaid = when (arrival) {
+                is Arrival.Added -> {
+                    app.settings.change { it.copy(model = arrival.kind.id, searching = if (app.models.ready(it.searching) == null) arrival.kind.id else it.searching, noModel = false) }
+                    null
+                }
+                is Arrival.WrongPhone -> "${arrival.kind.name} can't run on this phone's processor. Try Standard."
+                Arrival.NotAModel -> "That isn't one of Mnemosyne's models. Look for the file you just downloaded, ending in .model."
+                Arrival.Incomplete -> "That file is damaged, or the download didn't finish. Download it again."
+                Arrival.NoRoom -> "There isn't enough free space on your phone."
+            }
+            withContext(Dispatchers.IO) { app.scanner.recount() }
+            showPics()
+            carryOn()
+        }
+    }
+
+    fun removeModels() {
+        viewModelScope.launch {
+            app.settings.change { it.copy(model = null, searching = null, noModel = true) }
+            withContext(Dispatchers.IO) {
+                app.finder.close()
+                Models.all.forEach(app.models::forget)
+                app.holder.open()?.forgetSeen(keep = null)
+                app.scanner.recount()
+            }
+            showPics()
+            if (typed.isNotBlank()) look(wait = 0)
+        }
+    }
+
+    /** The app has left the screen, so its memory is better used by whatever's on it now. */
+    fun left() {
+        resting?.cancel()
+        viewModelScope.launch(Dispatchers.IO) { app.finder.close() }
     }
 
     /** Reads what's waiting, if that's allowed now. A handful is read at once, because it costs next to nothing. */
@@ -129,6 +227,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val now = settings.value
         val left = scan.value.count.left
         Jobs.plan(app, now, left)
+        // Nothing left, but an old model may still need clearing away, which the end of a scan does.
+        if (left == 0 && models.any { it.state == ModelState.STILL_SEARCHING }) viewModelScope.launch(Dispatchers.Default) { app.scanner.scan(); showPics() }
         if (left == 0 || now.paused || scan.value.running) return
         if (left <= A_FEW) viewModelScope.launch(Dispatchers.Default) { app.scanner.scan() }
         else if (!now.chargingOnly || charging) ScanService.start(app)
@@ -189,13 +289,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         looking = viewModelScope.launch {
             delay(wait)
             val now = settings.value
-            found = withContext(Dispatchers.IO) {
-                val index = app.holder.open() ?: return@withContext emptyList()
-                // The list of every known word, for forgiving slips, is only made again once more has been read.
-                val read = scan.value.count.read
-                val words = near?.takeIf { it.first == read }?.second ?: NearWords(index.knownWords()).also { near = read to it }
-                index.search(text, words, now)
-            }
+            val among = shown
+            found = withContext(Dispatchers.IO) { app.finder.find(text, now, among) }
+        }
+        // The model stays open while someone's searching, then gives its memory back.
+        resting?.cancel()
+        resting = viewModelScope.launch {
+            delay(60_000)
+            withContext(Dispatchers.IO) { app.finder.close() }
         }
     }
 

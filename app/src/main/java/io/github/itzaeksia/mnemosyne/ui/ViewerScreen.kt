@@ -3,6 +3,7 @@ package io.github.itzaeksia.mnemosyne.ui
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -67,14 +70,20 @@ fun ViewerScreen(pics: List<Pic>, at: Int, onBack: () -> Unit, onShare: (Uri) ->
     val pager = rememberPagerState(at.coerceIn(0, (pics.size - 1).coerceAtLeast(0))) { pics.size }
     var bars by remember { mutableStateOf(true) }
     var zoomed by remember { mutableStateOf(false) }
+    // The picture sits between the bars while they show, so they never cover part of it.
+    var above by remember { mutableIntStateOf(0) }
+    var below by remember { mutableIntStateOf(0) }
+    val space = with(LocalDensity.current) { (if (bars) above else 0).toDp() to (if (bars) below else 0).toDp() }
+    val top by animateDpAsState(space.first, label = "top")
+    val bottom by animateDpAsState(space.second, label = "bottom")
     LaunchedEffect(pager.settledPage) { zoomed = false }
     Box(Modifier.fillMaxSize().background(shades.bg)) {
         HorizontalPager(pager, Modifier.fillMaxSize(), key = { pics[it].id }, userScrollEnabled = !zoomed, beyondViewportPageCount = 1) { page ->
-            Page(pics[page], onTap = { bars = !bars }, onZoom = { if (page == pager.currentPage) zoomed = it })
+            Page(pics[page], if (zoomed) PaddingValues() else PaddingValues(top = top, bottom = bottom), onTap = { bars = !bars }, onZoom = { if (page == pager.currentPage) zoomed = it })
         }
         val pic = pics.getOrNull(pager.currentPage) ?: return@Box
         AnimatedVisibility(bars, Modifier.align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
-            Row(Modifier.fillMaxWidth().background(shades.bg).statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().onSizeChanged { above = it.height }.background(shades.bg).statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Glyph.BACK, "Back", onClick = onBack)
                 Text("%,d of %,d".format(pager.currentPage + 1, pics.size), Modifier.weight(1f).padding(horizontal = 6.dp), color = shades.muted, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 RoundButton(Glyph.OPEN, "Open in your gallery") { onOpenElsewhere(pictures.uri(pic.id)) }
@@ -82,7 +91,7 @@ fun ViewerScreen(pics: List<Pic>, at: Int, onBack: () -> Unit, onShare: (Uri) ->
             }
         }
         AnimatedVisibility(bars, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-            Column(Modifier.fillMaxWidth().background(shades.bg).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp)) {
+            Column(Modifier.fillMaxWidth().onSizeChanged { below = it.height }.background(shades.bg).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp)) {
                 Text(dayOf(pic.taken).format(FULL_DAY), color = shades.text, style = MaterialTheme.typography.titleMedium)
                 Text(listOfNotNull(pic.app, pic.album).distinct().joinToString(" · "), color = shades.muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -91,7 +100,7 @@ fun ViewerScreen(pics: List<Pic>, at: Int, onBack: () -> Unit, onShare: (Uri) ->
 }
 
 @Composable
-private fun Page(pic: Pic, onTap: () -> Unit, onZoom: (Boolean) -> Unit) {
+private fun Page(pic: Pic, space: PaddingValues, onTap: () -> Unit, onZoom: (Boolean) -> Unit) {
     val shades = LocalShades.current
     val pictures = LocalPictures.current
     BoxWithConstraints(Modifier.fillMaxSize().semantics { contentDescription = describe(pic) }, contentAlignment = Alignment.Center) {
@@ -108,7 +117,7 @@ private fun Page(pic: Pic, onTap: () -> Unit, onZoom: (Boolean) -> Unit) {
         when {
             long != null -> LongPicture(long, onTap)
             failed -> Text("This picture can't be opened. It may have been moved or deleted.", Modifier.padding(40.dp), color = shades.muted, style = MaterialTheme.typography.bodyLarge)
-            whole != null -> Zoomable(onTap, onZoom) { Image(remember(whole) { whole.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+            whole != null -> Zoomable(onTap, onZoom) { Image(remember(whole) { whole.asImageBitmap() }, null, Modifier.fillMaxSize().padding(space), contentScale = ContentScale.Fit) }
         }
     }
 }

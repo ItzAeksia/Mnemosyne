@@ -18,6 +18,12 @@ data class Settings(
     val paused: Boolean = false,
     /** Albums left out, by Android's number for them. */
     val hiddenAlbums: Set<String> = emptySet(),
+    /** The model the person chose, or null for words only. */
+    val model: String? = null,
+    /** The model search uses now. After a change, this stays the old one until the new one has seen everything. */
+    val searching: String? = null,
+    /** The person doesn't want to be told about models on the front page. */
+    val noModel: Boolean = false,
     val lock: Boolean = false,
     /** Keeps the app's contents out of the recent apps view. */
     val hideRecents: Boolean = true,
@@ -49,6 +55,9 @@ class SettingsStore(context: Context) {
             .putBoolean("chargingOnly", new.chargingOnly)
             .putBoolean("paused", new.paused)
             .putStringSet("hiddenAlbums", new.hiddenAlbums)
+            .putString("model", new.model)
+            .putString("searching", new.searching)
+            .putBoolean("noModel", new.noModel)
             .putBoolean("lock", new.lock)
             .putBoolean("hideRecents", new.hideRecents)
             .putBoolean("followPhone", new.followPhone)
@@ -68,6 +77,9 @@ class SettingsStore(context: Context) {
             chargingOnly = prefs.getBoolean("chargingOnly", base.chargingOnly),
             paused = prefs.getBoolean("paused", base.paused),
             hiddenAlbums = prefs.getStringSet("hiddenAlbums", null)?.toSet() ?: base.hiddenAlbums,
+            model = prefs.getString("model", null),
+            searching = prefs.getString("searching", null),
+            noModel = prefs.getBoolean("noModel", base.noModel),
             lock = prefs.getBoolean("lock", base.lock),
             hideRecents = prefs.getBoolean("hideRecents", base.hideRecents),
             followPhone = prefs.getBoolean("followPhone", base.followPhone),

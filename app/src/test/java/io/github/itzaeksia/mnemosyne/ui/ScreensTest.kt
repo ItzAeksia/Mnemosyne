@@ -21,14 +21,18 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.itzaeksia.mnemosyne.core.ModelKind
+import io.github.itzaeksia.mnemosyne.core.Models
 import io.github.itzaeksia.mnemosyne.data.Album
 import io.github.itzaeksia.mnemosyne.data.Count
+import io.github.itzaeksia.mnemosyne.data.Filter
 import io.github.itzaeksia.mnemosyne.data.Pic
 import io.github.itzaeksia.mnemosyne.data.ReadingFont
 import io.github.itzaeksia.mnemosyne.data.Settings
@@ -57,7 +61,7 @@ class ScreensTest {
 
     private val today = LocalDate.parse("2027-01-14")
     private fun at(day: Long) = today.minusDays(day).atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    private val pics = List(40) { i -> Pic(i + 1L, at(if (i < 4) 0 else if (i < 7) 1 else i.toLong() * 2), i % 3 != 1, if (i % 3 != 1) "Screenshots" else "Camera", if (i % 3 != 1) listOf("Chrome", "WhatsApp", "Maps")[i % 3] else null, 1440, 3120) }
+    private val pics = List(40) { i -> Pic(i + 1L, at(if (i < 4) 0 else if (i < 7) 1 else i.toLong() * 2), i % 3 != 1, if (i % 3 != 1) "1" else "2", if (i % 3 != 1) "Screenshots" else "Camera", if (i % 3 != 1) listOf("Chrome", "WhatsApp", "Maps")[i % 3] else null, 1440, 3120) }
 
     private object Drawn : Pictures {
         private val made = HashMap<Long, Bitmap>()
@@ -100,8 +104,8 @@ class ScreensTest {
     @Composable
     private fun Home(
         settings: Settings = Settings(followPhone = false), access: Access = Access.ALL, pics: List<Pic> = this.pics, typed: String = "", found: List<Pic>? = null,
-        scan: ScanState = ScanState(count = Count(40)), charging: Boolean = false, onType: (String) -> Unit = {}, onOpen: (List<Pic>, Int) -> Unit = { _, _ -> }, onScan: () -> Unit = {}, onPause: () -> Unit = {},
-    ) = HomeScreen(settings, access, pics, typed, found, scan, charging, today, onType, onOpen, {}, {}, onScan, onPause)
+        scan: ScanState = ScanState(count = Count(40)), charging: Boolean = false, filter: Filter = Filter(), hasModel: Boolean = true, onFilter: (Filter) -> Unit = {}, onModel: () -> Unit = {}, onType: (String) -> Unit = {}, onOpen: (List<Pic>, Int) -> Unit = { _, _ -> }, onScan: () -> Unit = {}, onPause: () -> Unit = {},
+    ) = HomeScreen(settings, access, pics, filter, Choices(Filter.dates(this.pics, today), albums, Filter.apps(this.pics)), hasModel, typed, found, scan, charging, today, onType, onFilter, onModel, {}, onOpen, {}, {}, onScan, onPause)
 
     @Test
     fun homeShowsTheNewestPicturesByDay() {
@@ -153,6 +157,69 @@ class ScreensTest {
     }
 
     @Test
+    fun filters() {
+        var filter by mutableStateOf(Filter())
+        show { Home(pics = filter.keep(pics), filter = filter, onFilter = { filter = it }) }
+        compose.onNodeWithText("Photos").performClick()
+        assertEquals(false, filter.screenshots)
+        compose.onNodeWithText("Screenshots").performClick()
+        compose.onNodeWithText("Date").performScrollTo().performClick()
+        compose.onNodeWithText("Last 7 days").performClick()
+        assertEquals("Last 7 days", filter.dates?.label)
+        compose.onNodeWithText("App").performScrollTo().performClick()
+        compose.onNodeWithText("Any app").assertIsDisplayed()
+        compose.onNodeWithText("Chrome").performClick()
+        assertEquals("Chrome", filter.app)
+        compose.onNodeWithText("Clear").performScrollTo()
+        save("filters")
+        filter = Filter(dates = Filter.dates(pics, today)[0], app = "Nothing")
+        compose.onNodeWithText("Clear the filters").performClick()
+        assertEquals(Filter(), filter)
+    }
+
+    @Test
+    fun withoutAModel() {
+        var opened = 0
+        var typed by mutableStateOf("")
+        show { Home(typed = typed, found = if (typed.isEmpty()) null else emptyList(), hasModel = false, onModel = { opened++ }) }
+        compose.onNodeWithText("Find pictures by what they show").performClick()
+        save("home-no-model")
+        typed = "dog"
+        compose.onNodeWithText("Choose a model").performClick()
+        assertEquals(2, opened)
+    }
+
+    private val missing = Models.all.map { ModelView(it, ModelState.MISSING) }
+
+    @Composable
+    private fun Chooser(models: List<ModelView>, adding: Float? = null, said: String? = null, onDownload: (ModelKind) -> Unit = {}) = ModelChooser(models, adding, said, Count(9000, 11_000), onDownload, {})
+
+    @Test
+    fun choosingAModel() {
+        var models by mutableStateOf(missing)
+        var adding by mutableStateOf<Float?>(null)
+        var said by mutableStateOf<String?>(null)
+        var wanted = ""
+        show { ModelScreen({ Chooser(models, adding, said) { wanted = it.id } }, models.any { it.state == ModelState.IN_USE }, {}, {}) }
+        save("model")
+        compose.onAllNodesWithText("Download")[1].performClick()
+        assertEquals("standard", wanted)
+        adding = 0.6f
+        compose.onNodeWithText("Checking the file").performScrollTo().assertIsDisplayed()
+        save("model-adding")
+        adding = null; said = "That file is damaged, or the download didn't finish. Download it again."
+        compose.onNodeWithText(said!!).assertExists()
+        said = null
+        models = listOf(ModelView(Models.small, ModelState.GETTING_READY), ModelView(Models.standard, ModelState.STILL_SEARCHING))
+        compose.onNodeWithText("Getting ready. 11,000 pictures left to look at.").assertExists()
+        save("model-switching")
+        models = listOf(ModelView(Models.small, ModelState.WRONG_PHONE), ModelView(Models.standard, ModelState.IN_USE))
+        compose.onNodeWithText("This one can't run on your phone's processor.").assertExists()
+        compose.onNodeWithText("Stop using a model").performScrollTo().performClick()
+        compose.onNodeWithText("Stop using a model?").assertIsDisplayed()
+    }
+
+    @Test
     fun withNoPicturesOrPermission() {
         var access by mutableStateOf(Access.NONE)
         show { Home(access = access, pics = emptyList(), scan = ScanState()) }
@@ -186,16 +253,16 @@ class ScreensTest {
 
     @Composable
     private fun SettingsPage(settings: Settings, access: Access = Access.ALL, count: Count = Count(1204, 18_793, 3), onChange: ((Settings) -> Settings) -> Unit = {}, onReadAgain: () -> Unit = {}) =
-        SettingsScreen(settings, count, access, true, onChange, {}, {}, {}, {}, {}, onReadAgain, {}, {})
+        SettingsScreen(settings, count, access, true, onChange, {}, {}, {}, {}, "Small, in use", {}, {}, onReadAgain, {}, {})
 
     @Test
     fun settingsPage() {
         var settings by mutableStateOf(Settings(followPhone = false))
         show { SettingsPage(settings, onChange = { settings = it(settings) }) }
-        compose.onNodeWithText("Photos too").assertIsSelected()
+        compose.onNodeWithText("Photos too").performScrollTo().assertIsSelected()
         compose.onNodeWithText("Screenshots only").performClick()
         compose.onNodeWithText("Photos too").assertIsNotSelected()
-        compose.onNodeWithText("1,204 read, 18,793 waiting, 3 couldn't be read").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("1,204 done, 18,793 waiting, 3 couldn't be read").performScrollTo().assertIsDisplayed()
         save("settings")
         compose.onNodeWithText("Source code").performScrollTo()
         save("settings-end")
@@ -229,7 +296,7 @@ class ScreensTest {
         var access by mutableStateOf(Access.NONE)
         var settings by mutableStateOf(Settings(followPhone = false))
         var done = false
-        show { WelcomeScreen(step, settings, access, false, true, { step = it }, { settings = it(settings) }, { access = Access.ALL; step = 2 }, {}, { done = true }) }
+        show { WelcomeScreen(step, settings, access, false, true, { step = it }, { settings = it(settings) }, { access = Access.ALL; step = 2 }, { Chooser(missing) }, false, {}, { done = true }) }
         compose.mainClock.advanceTimeBy(1500)
         save("welcome-1")
         compose.onNodeWithText("Next").performClick()
@@ -237,8 +304,12 @@ class ScreensTest {
         assertEquals(false, settings.photos)
         save("welcome-2")
         compose.onNodeWithText("Allow").performClick()
-        compose.onNodeWithText("Keep it private").assertIsDisplayed()
+        compose.onNodeWithText("Find by what it shows").assertIsDisplayed()
+        compose.onNodeWithText("Recommended").assertExists()
         save("welcome-3")
+        compose.onNodeWithText("Not now").performClick()
+        compose.onNodeWithText("Keep it private").assertIsDisplayed()
+        save("welcome-4")
         compose.onNodeWithText("Start").performClick()
         assertEquals(true, done)
     }
@@ -274,18 +345,20 @@ class ScreensTest {
             when (page) {
                 0 -> Home(big, scan = ScanState(count = Count(1204, 18796)))
                 1 -> SettingsPage(big)
-                2 -> WelcomeScreen(0, big, Access.NONE, false, true, {}, {}, {}, {}, {})
-                3 -> WelcomeScreen(1, big, Access.NONE, true, true, {}, {}, {}, {}, {})
-                4 -> WelcomeScreen(2, big, Access.ALL, false, true, {}, {}, {}, {}, {})
+                2 -> WelcomeScreen(0, big, Access.NONE, false, true, {}, {}, {}, { Chooser(missing) }, false, {}, {})
+                3 -> WelcomeScreen(1, big, Access.NONE, true, true, {}, {}, {}, { Chooser(missing) }, false, {}, {})
+                4 -> WelcomeScreen(3, big, Access.ALL, false, true, {}, {}, {}, { Chooser(missing) }, false, {}, {})
                 5 -> AlbumsScreen(albums, setOf("4"), {}, {})
                 6 -> LookScreen(big, {}, {})
                 7 -> ViewerScreen(pics, 0, {}, {}, {})
                 8 -> LockedScreen {}
                 9 -> UnreadableScreen({}, {})
                 10 -> Home(big, typed = "boarding", found = emptyList())
+                11 -> ModelScreen({ Chooser(missing) }, true, {}, {})
+                12 -> WelcomeScreen(2, big, Access.ALL, false, true, {}, {}, {}, { Chooser(missing) }, false, {}, {})
             }
         }
-        val reach = listOf("Scan now", "Look", "Next", "Allow", "Start", "Albums", "Look", "1 of 40", "Unlock", "Try again", "Nothing found for \"boarding\"")
+        val reach = listOf("Scan now", "Look", "Next", "Allow", "Start", "Albums", "Look", "1 of 40", "Unlock", "Try again", "Nothing found for \"boarding\"", "Stop using a model", "Not now")
         for ((i, words) in reach.withIndex()) {
             page = i
             compose.mainClock.advanceTimeBy(1500)

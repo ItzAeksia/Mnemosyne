@@ -49,7 +49,7 @@ class WholeAppTest {
 
     @Test
     fun fromTheFirstLaunchToFindingAPicture() {
-        app.settings.change { it.copy(welcomed = false, paused = false, hideRecents = false, lock = false, photos = true, hiddenAlbums = emptySet()) }
+        app.settings.change { it.copy(welcomed = false, paused = false, hideRecents = false, lock = false, photos = true, hiddenAlbums = emptySet(), model = null, searching = null, noModel = false) }
         made.screenshot("Screenshot_20270114_120000_Chrome.png", listOf("Your parcel arrives Thursday", "Tracking code 482913"))
         made.screenshot("Screenshot_20270114_120100_Maps.png", listOf("Boarding gate closes 14:30", "Window seat 22A"))
         made.screenshot("Screenshot_20270114_120200_WhatsApp.png", List(105) { "Message number ${2000 + it}" }, height = 9000)
@@ -60,6 +60,9 @@ class WholeAppTest {
             compose.onNodeWithText("Next").performClick()
             compose.onNodeWithText("Photos too").assertIsDisplayed()
             compose.onNodeWithText("Next").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("Not now"), 5_000)
+            photograph("1b-models")
+            compose.onNodeWithText("Not now").performClick()
             compose.onNodeWithText("Start").performClick()
             compose.waitUntilAtLeastOneExists(hasContentDescription("Search your pictures"), 20_000)
             compose.waitUntil("everything read", 180_000) { app.scanner.state.value.let { !it.running && it.count.left == 0 && it.count.read >= 3 } }
@@ -92,7 +95,7 @@ class WholeAppTest {
     /** More than a handful, so it runs with its notification, as a real first scan does. */
     @Test
     fun aLongerScanRunsInTheBackground() {
-        app.settings.change { it.copy(welcomed = true, paused = false, hideRecents = false, lock = false, chargingOnly = false, photos = true, hiddenAlbums = emptySet()) }
+        app.settings.change { it.copy(welcomed = true, paused = false, hideRecents = false, lock = false, chargingOnly = false, photos = true, hiddenAlbums = emptySet(), model = null, searching = null, noModel = false) }
         app.holder.open()!!.startAgain()
         repeat(34) { made.screenshot("Screenshot_20270115_1200${10 + it}_Chrome.png", listOf("Ticket ${7000 + it}"), height = 1200) }
         val open = ActivityScenario.launch<MainActivity>(Intent(app, MainActivity::class.java))
@@ -103,6 +106,6 @@ class WholeAppTest {
         while (System.currentTimeMillis() < end && app.scanner.state.value.count.left > 0) Thread.sleep(500)
         assertEquals("Finished with the app closed", 0, app.scanner.state.value.count.left)
         val index = app.holder.open()!!
-        assertEquals(1, index.search("7033", io.github.itzaeksia.mnemosyne.core.NearWords(index.knownWords()), app.settings.settings.value).size)
+        assertEquals(1, app.finder.find("7033", app.settings.settings.value, index.pics(app.settings.settings.value)).size)
     }
 }

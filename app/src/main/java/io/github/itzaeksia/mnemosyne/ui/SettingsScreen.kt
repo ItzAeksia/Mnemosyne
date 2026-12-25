@@ -61,6 +61,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onLook: () -> Unit,
     onAlbums: () -> Unit,
+    model: String,
+    onModel: () -> Unit,
     onChoosePictures: () -> Unit,
     onReadAgain: () -> Unit,
     onTryAgain: () -> Unit,
@@ -77,6 +79,8 @@ fun SettingsScreen(
             val themes = if (settings.followPhone) "${settings.night.label} and ${settings.day.label}" else settings.single.label
             SettingRow("Look", "$themes, ${if (settings.font == ReadingFont.PHONE) "phone font" else settings.font.label}", onLook)
 
+            SettingRow("Finding by what a picture shows", model, onModel)
+
             SectionTitle("Pictures", Modifier.padding(top = 10.dp))
             Switcher(listOf(false to "Screenshots only", true to "Photos too"), settings.photos, Modifier.fillMaxWidth()) { photos -> onChange { it.copy(photos = photos) } }
             SettingRow("Albums", if (settings.hiddenAlbums.isEmpty()) "All of them" else "${settings.hiddenAlbums.size} left out", onAlbums)
@@ -86,7 +90,7 @@ fun SettingsScreen(
             Card {
                 SwitchRow("Wait for the charger", "Reading a whole gallery takes hours. A few new pictures are read when you open the app either way.", settings.chargingOnly) { on -> onChange { it.copy(chargingOnly = on) } }
                 Text(
-                    "%,d read, %,d waiting".format(count.read, count.left) + if (count.failed > 0) ", %,d couldn't be read".format(count.failed) else "",
+                    "%,d done, %,d waiting".format(count.read, count.left) + if (count.failed > 0) ", %,d couldn't be read".format(count.failed) else "",
                     Modifier.padding(top = 8.dp, bottom = 10.dp), color = shades.muted, style = MaterialTheme.typography.bodyMedium,
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -110,7 +114,7 @@ fun SettingsScreen(
                     "Made by ItzAeksia. Free and open source under the GPL, version 3 or later. No ads, no accounts, and no permission to use the internet, so your pictures stay on this phone.",
                     Modifier.padding(top = 6.dp), color = shades.muted, style = MaterialTheme.typography.bodyMedium,
                 )
-                Text("Text is read by PaddleOCR, run with ONNX Runtime. The index is encrypted by SQLCipher.", Modifier.padding(top = 6.dp), color = shades.muted, style = MaterialTheme.typography.bodyMedium)
+                Text("Text is read by PaddleOCR, run with ONNX Runtime. The index is encrypted by SQLCipher. The models are PE-Core by Meta and SigLIP 2 by Google.", Modifier.padding(top = 6.dp), color = shades.muted, style = MaterialTheme.typography.bodyMedium)
                 Box(Modifier.padding(top = 4.dp).clip(TileShape).clickable { onLink(SOURCE_CODE) }.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
                     Text("Source code", color = shades.link, style = MaterialTheme.typography.labelLarge)
                 }

@@ -23,7 +23,7 @@ class ScanTest {
     private val app = context.applicationContext as MnemosyneApp
     private val holder = IndexHolder(context, DatabaseKeyStore(File(context.noBackupFilesDir, "scan keys"), AndroidKeystoreKeyWrapper("mnemosyne.scan")), "scan.db").also { it.wipe() }
     private val made = MadeUp(context)
-    private val scanner = Scanner(context, holder, app.gallery, app.settings.also { it.change { s -> s.copy(paused = false, photos = true, hiddenAlbums = emptySet()) } })
+    private val scanner = Scanner(context, holder, app.gallery, app.settings.also { it.change { s -> s.copy(paused = false, photos = true, hiddenAlbums = emptySet(), model = null, searching = null) } }, app.models)
 
     @After
     fun tidyUp() {
@@ -31,7 +31,7 @@ class ScanTest {
         holder.wipe()
     }
 
-    private fun search(typed: String) = holder.open()!!.let { it.search(typed, NearWords(it.knownWords()), Settings()).map { pic -> pic.id } }
+    private fun search(typed: String) = holder.open()!!.let { it.search(typed, NearWords(it.knownWords()), Settings()).let { w -> w.exact + w.near + w.loose } }
 
     @Test
     fun stoppingAndCarryingOn() {

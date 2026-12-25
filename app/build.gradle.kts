@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.itzaeksia.mnemosyne"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0-test1"
+        versionCode = 2
+        versionName = "0.1.0-test2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -68,7 +68,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
-    // Runs PaddleOCR's networks on the phone.
+    // Runs the text reader and the models on the phone.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     implementation("net.zetetic:sqlcipher-android:4.12.0")
     implementation("androidx.sqlite:sqlite:2.6.1")

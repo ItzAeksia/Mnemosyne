@@ -158,6 +158,20 @@ class Gallery(private val context: Context) {
         }
     }
 
+    /** A picture for a model to look at. For a long screenshot it's the first screenful, because squashing it all in would leave a blur. */
+    fun forLooking(id: Long): Picture {
+        val (w, h) = size(id)
+        if (!Slices.isTall(w, h)) return open(id, 1000).toPicture()
+        val decoder = pieces(id)
+        try {
+            var sample = 1
+            while (decoder.width / (sample * 2) >= 400) sample *= 2
+            return decoder.piece(0, minOf(decoder.height, (decoder.width * 2.2f).toInt()), sample).toPicture()
+        } finally {
+            decoder.recycle()
+        }
+    }
+
     private companion object {
         /** Android refuses to draw anything over 100 MB, which is 25 million dots. */
         const val MOST = 20_000_000f

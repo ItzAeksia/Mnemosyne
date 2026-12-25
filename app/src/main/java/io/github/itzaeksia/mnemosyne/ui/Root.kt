@@ -44,8 +44,10 @@ import androidx.compose.ui.unit.dp
 import io.github.itzaeksia.mnemosyne.Data
 import io.github.itzaeksia.mnemosyne.MainViewModel
 import io.github.itzaeksia.mnemosyne.Screen
+import io.github.itzaeksia.mnemosyne.data.Filter
 import io.github.itzaeksia.mnemosyne.data.Settings
 import io.github.itzaeksia.mnemosyne.gallery.Access
+import io.github.itzaeksia.mnemosyne.model.ModelStore
 import io.github.itzaeksia.mnemosyne.theme.LocalShades
 import java.time.LocalDate
 
@@ -68,6 +70,9 @@ fun Root(model: MainViewModel, settings: Settings, canLock: Boolean, onLock: (Bo
         model.refresh()
         if (!refused && model.screen == Screen.Welcome) step = 2
     }
+    val modelFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { file -> if (file != null) model.addModel(file) }
+    val chooser = @Composable { ModelChooser(model.models, model.adding, model.addingSaid, scan.count, { onLink(ModelStore.link(it)) }, { modelFile.launch(arrayOf("*/*")) }) }
+    val hasModel = model.models.any { it.state == ModelState.IN_USE || it.state == ModelState.GETTING_READY }
     // Android stops showing its question after two refusals. Then its settings are the only way in.
     val allow = {
         val mayAsk = !refused || (context as? android.app.Activity)?.shouldShowRequestPermissionRationale(picturePermissions().first()) != false
@@ -91,10 +96,13 @@ fun Root(model: MainViewModel, settings: Settings, canLock: Boolean, onLock: (Bo
                 ) { screen ->
                     // Each page keeps its own place, so coming back from a picture doesn't jump to the top.
                     places.SaveableStateProvider(screen::class.java.simpleName) { when (screen) {
-                        Screen.Welcome -> WelcomeScreen(step, settings, model.access, refused, canLock, { step = it }, model::change, allow, onLock, model::welcomed)
+                        Screen.Welcome -> WelcomeScreen(step, settings, model.access, refused, canLock, { step = it }, model::change, allow, chooser, hasModel, onLock, model::welcomed)
                         Screen.Home -> HomeScreen(
-                            settings, model.access, model.pics, model.typed, model.found, scan, model.charging, remember(model.pics) { LocalDate.now() },
+                            settings, model.access, model.shown, model.filter, remember(model.pics, model.albums) { Choices(Filter.dates(model.pics, LocalDate.now()), model.albums, Filter.apps(model.pics)) }, hasModel, model.typed, model.found, scan, model.charging, remember(model.pics) { LocalDate.now() },
                             onType = model::type,
+                            onFilter = model::filter,
+                            onModel = { model.open(Screen.Model) },
+                            onNoModel = { model.change { it.copy(noModel = true) } },
                             onOpen = { pics, at -> model.open(Screen.Viewer(pics, at)) },
                             onSettings = { model.open(Screen.SettingsPage) },
                             onAllow = { if (model.access == Access.SOME) pictures.launch(picturePermissions()) else allow() },
@@ -106,11 +114,14 @@ fun Root(model: MainViewModel, settings: Settings, canLock: Boolean, onLock: (Bo
                             settings, scan.count, model.access, canLock, model::change, onLock, model::back,
                             onLook = { model.open(Screen.Look) },
                             onAlbums = { model.open(Screen.Albums) },
+                            model = model.models.firstOrNull { it.state == ModelState.IN_USE }?.let { "${it.kind.name}, in use" } ?: model.models.firstOrNull { it.state == ModelState.GETTING_READY }?.let { "${it.kind.name}, getting ready" } ?: "Off. Choose a model to turn it on.",
+                            onModel = { model.open(Screen.Model) },
                             onChoosePictures = { pictures.launch(picturePermissions()) },
                             onReadAgain = model::readAllAgain,
                             onTryAgain = model::tryFailedAgain,
                             onLink = onLink,
                         )
+                        Screen.Model -> ModelScreen(chooser, hasModel, model::removeModels, model::back)
                         Screen.Look -> LookScreen(settings, model::change, model::back)
                         Screen.Albums -> AlbumsScreen(model.albums, settings.hiddenAlbums, { hidden -> model.change { it.copy(hiddenAlbums = hidden) } }, model::back)
                     } }

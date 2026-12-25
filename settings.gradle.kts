@@ -13,4 +13,6 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Mnemosyne"
-include(":core", ":app")
+include(":core")
+// The model tests run on a machine without the Android tools.
+if (System.getenv("CORE_ONLY") == null) include(":app")
