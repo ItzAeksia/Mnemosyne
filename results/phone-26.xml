@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="io.github.itzaeksia.mnemosyne.IndexTest" tests="15" failures="0" errors="0" skipped="1" time="67.679" timestamp="2026-12-25T06:25:52" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 8.0.0" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="aMemoryCardTakenOutIsRemembered" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.173" />
+  <testcase name="searchForgives" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.145" />
+  <testcase name="whatAModelSaw" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.15" />
+  <testcase name="aPictureThatKeepsFailingIsGivenUpOn" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.129" />
+  <testcase name="picturesComeAndGo" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.152" />
+  <testcase name="aLargeGalleryIsQuick" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="11.589" />
+  <testcase name="itsEncryptedAndKept" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.527" />
+  <testcase name="hiddenAlbumsAndPhotosAreLeftOut" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.127" />
+  <testcase name="nothingReadIsLostInAnUpdate" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.528" />
+  <testcase name="photosAreFoundByWhatTheyShow" classname="io.github.itzaeksia.mnemosyne.ModelTest" time="0.429">
+    <skipped />
+  </testcase>
+  <testcase name="wrongFilesAreRefused" classname="io.github.itzaeksia.mnemosyne.ModelTest" time="0.227" />
+  <testcase name="stoppingAndCarryingOn" classname="io.github.itzaeksia.mnemosyne.ScanTest" time="12.14" />
+  <testcase name="pausingStopsIt" classname="io.github.itzaeksia.mnemosyne.ScanTest" time="1.38" />
+  <testcase name="aLongerScanRunsInTheBackground" classname="io.github.itzaeksia.mnemosyne.WholeAppTest" time="18.238" />
+  <testcase name="fromTheFirstLaunchToFindingAPicture" classname="io.github.itzaeksia.mnemosyne.WholeAppTest" time="20.569" />
+</testsuite>

@@ -1,0 +1,16 @@
+--------- beginning of main
+12-25 06:25:18.269  2402  2421 I Mnemosyne: first match of 20,000 973 ms
+12-25 06:25:28.489  2402  2421 I Mnemosyne: matching again 360 ms
+12-25 06:25:28.726  2402  2421 I Mnemosyne: listing 236 ms
+12-25 06:25:28.738  2402  2421 I Mnemosyne: counting 11 ms
+12-25 06:25:32.921  2402  2421 I Mnemosyne: counting with a model 69 ms
+12-25 06:25:33.099  2402  2421 I Mnemosyne: next with a model 177 ms
+12-25 06:25:33.267  2402  2421 I Mnemosyne: loading what a model saw 167 ms
+12-25 06:25:33.290  2402  2421 I Mnemosyne: comparing looks 22 ms
+12-25 06:25:34.173  2402  2421 I Mnemosyne: getting words ready 882 ms
+12-25 06:25:36.792  2402  2421 I Mnemosyne: 50 searches 2619 ms
+12-25 06:26:04.246  2402  2421 I Mnemosyne: search with Standard 1603 ms, found 1
+12-25 06:26:04.375  2402  2421 I Mnemosyne: search with Standard 128 ms, found 1
+12-25 06:26:04.506  2402  2421 I Mnemosyne: search with Standard 129 ms, found 2
+12-25 06:26:04.508  2402  2421 I Mnemosyne: search with Standard 1 ms, found 1
+12-25 06:26:05.548  2402  2421 I Mnemosyne: search with Standard 1010 ms, found 1

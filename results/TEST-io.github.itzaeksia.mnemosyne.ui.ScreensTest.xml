@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.itzaeksia.mnemosyne.ui.ScreensTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:22:48.517Z" hostname="runnervmee2he" time="15.357">
+  <properties/>
+  <testcase name="theLargestText" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="8.409"/>
+  <testcase name="lookPage" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.487"/>
+  <testcase name="withNoPicturesOrPermission" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.344"/>
+  <testcase name="readingEverythingAgainAsksFirst" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.273"/>
+  <testcase name="lockedAndUnreadable" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.275"/>
+  <testcase name="filters" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.608"/>
+  <testcase name="withoutAModel" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.259"/>
+  <testcase name="theScanSaysWhatItsWaitingFor" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.408"/>
+  <testcase name="choosingAModel" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.416"/>
+  <testcase name="lookingAtAPicture" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.194"/>
+  <testcase name="everyTheme" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="1.883"/>
+  <testcase name="settingsPage" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.306"/>
+  <testcase name="aLongScreenshotAndOneThatsGone" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.184"/>
+  <testcase name="homeShowsTheNewestPicturesByDay" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.177"/>
+  <testcase name="albumsCanBeLeftOut" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.167"/>
+  <testcase name="theFirstLaunch" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.564"/>
+  <testcase name="searching" classname="io.github.itzaeksia.mnemosyne.ui.ScreensTest" time="0.401"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[[Robolectric] WARN: Android SDK 36 requires Java 21 (have Java 17). Tests won't be run on SDK 36 unless explicitly requested.
+]]></system-err>
+</testsuite>

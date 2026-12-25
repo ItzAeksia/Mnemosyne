@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="io.github.itzaeksia.mnemosyne.IndexTest" tests="15" failures="0" errors="0" skipped="0" time="112.418" timestamp="2026-12-25T06:27:07" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="aMemoryCardTakenOutIsRemembered" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.225" />
+  <testcase name="searchForgives" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.216" />
+  <testcase name="whatAModelSaw" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.204" />
+  <testcase name="aPictureThatKeepsFailingIsGivenUpOn" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.202" />
+  <testcase name="picturesComeAndGo" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.204" />
+  <testcase name="aLargeGalleryIsQuick" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="20.676" />
+  <testcase name="itsEncryptedAndKept" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.779" />
+  <testcase name="hiddenAlbumsAndPhotosAreLeftOut" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.204" />
+  <testcase name="nothingReadIsLostInAnUpdate" classname="io.github.itzaeksia.mnemosyne.IndexTest" time="0.73" />
+  <testcase name="photosAreFoundByWhatTheyShow" classname="io.github.itzaeksia.mnemosyne.ModelTest" time="27.129" />
+  <testcase name="wrongFilesAreRefused" classname="io.github.itzaeksia.mnemosyne.ModelTest" time="0.077" />
+  <testcase name="stoppingAndCarryingOn" classname="io.github.itzaeksia.mnemosyne.ScanTest" time="12.274" />
+  <testcase name="pausingStopsIt" classname="io.github.itzaeksia.mnemosyne.ScanTest" time="1.383" />
+  <testcase name="aLongerScanRunsInTheBackground" classname="io.github.itzaeksia.mnemosyne.WholeAppTest" time="19.738" />
+  <testcase name="fromTheFirstLaunchToFindingAPicture" classname="io.github.itzaeksia.mnemosyne.WholeAppTest" time="27.077" />
+</testsuite>

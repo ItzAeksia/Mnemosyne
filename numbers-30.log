@@ -1,0 +1,13 @@
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+12-25 06:25:29.680  2381  2401 I Mnemosyne: first match of 20,000 642 ms
+12-25 06:25:37.629  2381  2401 I Mnemosyne: matching again 219 ms
+12-25 06:25:37.807  2381  2401 I Mnemosyne: listing 177 ms
+12-25 06:25:37.818  2381  2401 I Mnemosyne: counting 11 ms
+12-25 06:25:41.862  2381  2401 I Mnemosyne: counting with a model 69 ms
+12-25 06:25:42.045  2381  2401 I Mnemosyne: next with a model 182 ms
+12-25 06:25:42.192  2381  2401 I Mnemosyne: loading what a model saw 146 ms
+12-25 06:25:42.223  2381  2401 I Mnemosyne: comparing looks 31 ms
+12-25 06:25:42.413  2381  2401 I Mnemosyne: getting words ready 189 ms
+12-25 06:25:42.922  2381  2401 I Mnemosyne: 50 searches 508 ms

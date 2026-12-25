@@ -1,0 +1,12 @@
+--------- beginning of main
+--------- beginning of system
+12-25 06:24:46.013  3088  3104 I Mnemosyne: first match of 20,000 151 ms
+12-25 06:24:53.281  3088  3104 I Mnemosyne: matching again 146 ms
+12-25 06:24:53.405  3088  3104 I Mnemosyne: listing 123 ms
+12-25 06:24:53.413  3088  3104 I Mnemosyne: counting 7 ms
+12-25 06:24:56.537  3088  3104 I Mnemosyne: counting with a model 47 ms
+12-25 06:24:56.659  3088  3104 I Mnemosyne: next with a model 122 ms
+12-25 06:24:56.756  3088  3104 I Mnemosyne: loading what a model saw 97 ms
+12-25 06:24:56.777  3088  3104 I Mnemosyne: comparing looks 20 ms
+12-25 06:24:56.897  3088  3104 I Mnemosyne: getting words ready 119 ms
+12-25 06:24:57.274  3088  3104 I Mnemosyne: 50 searches 376 ms

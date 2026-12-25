@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.itzaeksia.mnemosyne.core.ReaderTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:18:58.423Z" hostname="runnervmee2he" time="27.131">
+  <properties/>
+  <testcase name="placesAreRightHoweverThePhotoIsTurned" classname="io.github.itzaeksia.mnemosyne.core.ReaderTest" time="9.611"/>
+  <testcase name="readsALongScreenshotOnceEach" classname="io.github.itzaeksia.mnemosyne.core.ReaderTest" time="15.831"/>
+  <testcase name="anEmptyPictureHasNoText" classname="io.github.itzaeksia.mnemosyne.core.ReaderTest" time="0.554"/>
+  <testcase name="readsLightAndDark" classname="io.github.itzaeksia.mnemosyne.core.ReaderTest" time="1.132"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

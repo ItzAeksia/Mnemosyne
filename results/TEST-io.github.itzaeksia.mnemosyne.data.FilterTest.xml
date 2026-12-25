@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.itzaeksia.mnemosyne.data.FilterTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-25T06:22:45.492Z" hostname="runnervmee2he" time="0.052">
+  <properties/>
+  <testcase name="byDate" classname="io.github.itzaeksia.mnemosyne.data.FilterTest" time="0.047"/>
+  <testcase name="byKindAlbumAndApp" classname="io.github.itzaeksia.mnemosyne.data.FilterTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

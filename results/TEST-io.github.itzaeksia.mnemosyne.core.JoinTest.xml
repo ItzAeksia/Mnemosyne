@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.itzaeksia.mnemosyne.core.JoinTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:18:58.285Z" hostname="runnervmee2he" time="0.097">
+  <properties/>
+  <testcase name="aPictureFoundBothWaysComesFirst" classname="io.github.itzaeksia.mnemosyne.core.JoinTest" time="0.044"/>
+  <testcase name="packingBarelyChangesAnything" classname="io.github.itzaeksia.mnemosyne.core.JoinTest" time="0.029"/>
+  <testcase name="numbersHaveNoLooks" classname="io.github.itzaeksia.mnemosyne.core.JoinTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
